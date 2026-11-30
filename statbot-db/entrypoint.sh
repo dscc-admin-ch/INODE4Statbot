@@ -20,23 +20,27 @@ echo "Creating ${DB_DATABASE} if necessary..."
 # Export PGPASSWORD so psql and pg_isready can pick it up automatically
 export PGPASSWORD="${DB_PASS}"
 
+# Run psql and let it fail if credentials or connections are broken
 psql \
     -h "${DB_HOST}" \
     -p "${DB_PORT:-5432}" \
     -U "${DB_USERNAME}" \
     -d postgres \
     -v ON_ERROR_STOP=1 \
-    -c "CREATE DATABASE ${DB_DATABASE};" \
-    || true
+    -c "CREATE DATABASE \"${DB_DATABASE}\";"
 
 echo "Downloading database backup..."
 
 mkdir -p /tmp/statbot
 
-mc alias set s3 "${S3_ENDPOINT}" "${S3_ACCESS_KEY}" "${S3_SECRET_KEY}"
+# Export standard AWS environment variables so mc picks them up automatically
+export AWS_ACCESS_KEY_ID="${S3_ACCESS_KEY}"
+export AWS_SECRET_ACCESS_KEY="${S3_SECRET_KEY}"
+export AWS_SESSION_TOKEN="${S3_SESSION_TOKEN}"
 
+# Copy directly using the endpoint URL or the configured alias environment variable
 mc cp \
-    "s3/jonasmorin/diffusion/statbot_db/statbot.tar.gz" \
+    "${S3_ENDPOINT}/jonasmorin/diffusion/statbot_db/statbot.tar.gz" \
     /tmp/statbot/statbot.tar.gz
 
 echo "Extracting database backup..."
