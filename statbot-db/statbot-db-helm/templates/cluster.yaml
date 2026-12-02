@@ -2,15 +2,13 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: {{ .Values.postgresql.clusterName }}
-
+  namespace: {{ .Release.Namespace }}
 spec:
-  enableSuperuserAccess: true
   instances: {{ .Values.postgresql.instances }}
-
+  
+  # Explicitly set the image to match your job version (e.g., PostgreSQL 15)
+  imageName: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
+  
   storage:
     size: {{ .Values.postgresql.storageSize }}
-
-  bootstrap:
-    initdb:
-      database: postgres
-      owner: postgres
+  # ... rest of your spec
