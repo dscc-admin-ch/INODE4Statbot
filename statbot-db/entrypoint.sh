@@ -60,7 +60,7 @@ echo "Restoring database..."
 
 sed \
     -e 's|COPY|\\copy|g' \
-    -e 's|\$\$PATH\$\$/||g' \
+    -e 's|\$\$PATH\$\$|/tmp/statbot|g' \
     /tmp/statbot/restore.sql \
     | psql \
         -h "${DB_HOST}" \
