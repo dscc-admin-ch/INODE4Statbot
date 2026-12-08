@@ -33,14 +33,21 @@ echo "Downloading database backup..."
 
 mkdir -p /tmp/statbot
 
-# Export standard AWS environment variables so mc picks them up automatically
-export AWS_ACCESS_KEY_ID="${S3_ACCESS_KEY}"
-export AWS_SECRET_ACCESS_KEY="${S3_SECRET_KEY}"
-export AWS_SESSION_TOKEN="${S3_SESSION_TOKEN}"
+# Strip protocol (http:// or https://) and trailing slash from S3_ENDPOINT
+S3_HOST="${S3_ENDPOINT#https://}"
+S3_HOST="${S3_HOST#http://}"
+S3_HOST="${S3_HOST%/}"
+
+# Configure mc alias via MC_HOST_s3 (support session token)
+if [ -n "${S3_SESSION_TOKEN:-}" ]; then
+    export MC_HOST_s3="https://${S3_ACCESS_KEY}:${S3_SECRET_KEY}:${S3_SESSION_TOKEN}@${S3_HOST}"
+else
+    export MC_HOST_s3="https://${S3_ACCESS_KEY}:${S3_SECRET_KEY}@${S3_HOST}"
+fi
 
 # Copy directly using the endpoint URL or the configured alias environment variable
 mc cp \
-    "${S3_ENDPOINT}/jonasmorin/diffusion/statbot_db/statbot.tar.gz" \
+    "s3/jonasmorin/diffusion/statbot_db/statbot.tar.gz" \
     /tmp/statbot/statbot.tar.gz
 
 echo "Extracting database backup..."

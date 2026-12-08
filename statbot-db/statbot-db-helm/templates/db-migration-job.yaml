@@ -63,3 +63,9 @@ spec:
                 secretKeyRef:
                   name: s3-credentials
                   key: secret-key
+
+            - name: S3_SESSION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: s3-credentials
+                  key: session-token
