@@ -3,12 +3,12 @@ api:
   tag: "latest"
   env:
     MODEL_PATH: ""
-    DB_HOST: ""
-    DB_PORT: ""
-    DB_SCHEMA: ""
-    DB_USERNAME: ""
+    DB_HOST: "localhost"
+    DB_PORT: "5432"
+    DB_SCHEMA: "experiment"
+    DB_USERNAME: "postgres"
     DB_PASS: ""
-    DB_DATABASE: ""
+    DB_DATABASE: "statbot"
 
 ui:
   image: "dsccadminch/statbot-ui"
@@ -82,3 +82,38 @@ deployedllm:
   address: ""
   modelName: ""
   accessToken: ""
+
+
+db-deploy:
+  enabled: true
+
+  postgresql:
+    clusterName: postgresql-cnpg-postgres
+    instances: 1
+    storageSize: 20Gi
+    image:
+      repository: ghcr.io/cloudnative-pg/postgresql
+      tag: 15.6
+
+  database-migration:
+    image:
+      repository: dsccadminch/statbot-db
+      tag: "sha-8768d41"
+    location: "s3/jonasmorin/diffusion/statbot_db/statbot.tar.gz"
+
+  s3:
+    enabled: true # Set to true to use S3
+    s3ModelPath: ""
+    accessKeyId: ""
+    endpoint: ""
+    defaultRegion: ""
+    secretAccessKey: ""
+    sessionToken: ""
+
+  env:
+    DB_HOST: "localhost"
+    DB_PORT: "5432"
+    DB_SCHEMA: "experiment"
+    DB_USERNAME: "postgres"
+    DB_PASS: ""
+    DB_DATABASE: "statbot"

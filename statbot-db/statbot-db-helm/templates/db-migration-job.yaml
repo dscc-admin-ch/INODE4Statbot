@@ -19,7 +19,7 @@ spec:
         - name: database-migration
 
           image:
-            "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}"
+            "{{ .Values.database-migration.image.repository }}:{{ .Values.database-migration.image.tag }}"
 
           env:
             - name: DB_HOST
@@ -45,6 +45,9 @@ spec:
                   
             - name: DB_DATABASE
               value: "{{ .Values.env.DB_DATABASE }}"
+                  
+            - name: DB_LOCATION
+              value: "{{ .Values.database-migration.location }}"
 
             - name: S3_ENDPOINT
               value: "{{ .Values.s3.endpoint }}"

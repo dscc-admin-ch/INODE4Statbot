@@ -2,8 +2,8 @@ apiVersion: v2
 name: statbot
 description: A Helm chart for deploying the Statbot API and UI
 type: application
-version: 0.0.8
-appVersion: 0.0.8
+version: 0.0.9
+appVersion: 0.0.9
 
 dependencies:
   - name: llm-serving
@@ -11,3 +11,8 @@ dependencies:
     version: 0.1.3
     repository: https://dscc-admin-ch.github.io/helm-charts
     alias:  vllm
+  - name: statbot-db
+    condition: db-deploy.enabled
+    version: 0.0.2
+    repository: https://dscc-admin-ch.github.io/helm-charts
+    alias:  db-deploy

@@ -47,7 +47,7 @@ fi
 
 # Copy directly using the endpoint URL or the configured alias environment variable
 mc cp \
-    "s3/jonasmorin/diffusion/statbot_db/statbot.tar.gz" \
+    "${DB_LOCATION}" \
     /tmp/statbot/statbot.tar.gz
 
 echo "Extracting database backup..."
