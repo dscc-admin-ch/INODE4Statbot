@@ -2,13 +2,10 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ .Values.postgresql.clusterName }}-migration
-  annotations:
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "10"
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 
 spec:
   backoffLimit: 0
+  ttlSecondsAfterFinished: 300
 
   template:
     metadata:
@@ -22,7 +19,7 @@ spec:
         - name: database-migration
 
           image:
-            "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}"
+            "{{ .Values.database-migration.image.repository }}:{{ .Values.database-migration.image.tag }}"
 
           env:
             - name: DB_HOST
@@ -48,6 +45,9 @@ spec:
                   
             - name: DB_DATABASE
               value: "{{ .Values.env.DB_DATABASE }}"
+                  
+            - name: DB_LOCATION
+              value: "{{ .Values.database-migration.location }}"
 
             - name: S3_ENDPOINT
               value: "{{ .Values.s3.endpoint }}"
@@ -63,3 +63,9 @@ spec:
                 secretKeyRef:
                   name: s3-credentials
                   key: secret-key
+
+            - name: S3_SESSION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: s3-credentials
+                  key: session-token
